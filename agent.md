@@ -10,15 +10,18 @@
 ## 2. Tech Stack & Arsitektur
 - **Package**: `com.mobilpro.layaranak`
 - **Bahasa**: Kotlin
-- **UI**: XML Layouts (`activity_main.xml`, `overlay_warning.xml`) dengan Material Components (`MaterialCardView`, `Slider`)
+- **UI & Palet Warna**: XML Layouts (`activity_main.xml`, `activity_onboarding.xml`, `activity_login.xml`, `overlay_warning.xml`) dengan Material Components (`MaterialCardView`, `MaterialSwitch`, `BottomNavigationView`):
+  - Surface utama: `#FAF8FF` (`light_surface`)
+  - Card container: `#FFFFFF` (`light_surface_container_lowest`) + border `1dp` `#C4C5D7` (`light_outline_variant`)
+  - Primary: `#0037B0` (`light_primary`), Secondary: `#006C49` (`light_secondary`), Status aktif container: `#6CF8BB` (`light_secondary_container`)
 - **SDK**: `minSdk = 26`, `compileSdk = 35`, `targetSdk = 34`
-- **Komponen Utama**:
-  - `OnboardingActivity`: Halaman pengantar keterangan aplikasi (`ViewPager2` 3 slide) dengan auto-skip ke `MainActivity` (jika sudah login Firebase) atau `LoginActivity` (jika sudah selesai onboarding).
-  - `LoginActivity`: Gerbang autentikasi akun orang tua menggunakan Firebase Authentication (Email & Password, Register, Lupa Password).
-  - `MainActivity`: Pengaturan status layanan, slider sensitivitas jarak, pengecekan/permintaan runtime permission, proteksi PIN Orang Tua (termasuk reset PIN via re-autentikasi Firebase), dan tombol Logout terproteksi PIN.
+- **Alur Navigasi & Komponen Utama**:
+  - `OnboardingActivity`: Halaman pengantar (`ViewPager2` 3 slide) yang langsung mengarahkan ke `MainActivity` (Mode Demo langsung) setelah selesai atau jika `isOnboardingCompleted == true`.
+  - `MainActivity`: Beranda Proteksi dengan `MaterialSwitch`, kontrol jarak berbasis sentimeter (`25–50 cm`, default `35 cm`) via `PrefsManager.setDistanceCm()` (terkonversi ke threshold rasio wajah ML Kit), serta `BottomNavigationView` 3 tab (**Proteksi**, **Ubah PIN**, **Akun / Keluar**).
+  - `LoginActivity`: Gerbang autentikasi akun orang tua opsional menggunakan Firebase Authentication (Email & Password, Register, Lupa Password) yang diakses melalui tab ke-3 (`Akun / Keluar`).
   - `EyeGuardService` (`LifecycleService`): Foreground Service (`foregroundServiceType="camera"`) yang menjalankan CameraX + ML Kit.
   - `WarningOverlayManager`: Pengelola `WindowManager` overlay (`TYPE_APPLICATION_OVERLAY`).
-  - `PrefsManager`: Penyimpanan lokal `SharedPreferences` (`jaga_anak_prefs`) untuk PIN, threshold jarak, status layanan, dan flag onboarding.
+  - `PrefsManager`: Penyimpanan lokal `SharedPreferences` (`jaga_anak_prefs`) untuk PIN, `distance_cm`, threshold jarak, status layanan, dan flag onboarding.
 - **Library Utama**:
   - CameraX: `androidx.camera:camera-core`, `camera-camera2`, `camera-lifecycle`
   - ML Kit Face Detection: `com.google.mlkit:face-detection` (`LANDMARK_MODE_ALL`)
@@ -38,8 +41,9 @@
    - Wajib melepas view `WindowManager` (`overlayManager.release()`), `cameraProvider?.unbindAll()`, `faceDetector.close()`, dan `cameraExecutor.shutdown()` pada `onDestroy()` di `EyeGuardService`.
 4. **Anti-False Alarm**:
    - Wajib mempertahankan konfirmasi deteksi berturut-turut (`CONSECUTIVE_DETECTIONS_REQUIRED = 2`) sebelum memunculkan overlay hitam.
-5. **Keamanan**:
+5. **Keamanan & Kontrol Jarak**:
    - Wajib mempertahankan proteksi PIN Orang Tua (`PrefsManager`) sebelum mematikan layanan atau mengubah sensitivitas jarak saat layanan aktif.
+   - Wajib mempertahankan kontrol jarak berbasis sentimeter (`25–50 cm`, stepper `-`/`+` & preset chips `30/35/40 cm`) melalui `PrefsManager.setDistanceCm()`. Dilarang mengembalikan kontrol jarak ke *continuous slider* yang memicu spam dialog PIN.
 6. **Wajib Auto Commit & Push di Akhir Setiap Sesi**:
    - Setiap kali AI Agent menyelesaikan tugas/perubahan dalam satu sesi (setelah kode terverifikasi dan `./docs/PROGRESS.md` diperbarui), agen **WAJIB** menjalankan `git add .`, `git commit -m "<pesan commit deskriptif sesuai Conventional Commits>"`, dan `git push origin main` ke `https://github.com/agilfebripradana123/layar-anak.git` tanpa perlu menunggu perintah ulang dari pengguna.
    - Pastikan tidak pernah meng-commit file sensitif atau hasil build (`local.properties`, `build/`, `.gradle/`, file keystore `.jks`/`.keystore`).

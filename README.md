@@ -42,13 +42,13 @@ atau bermain *game*.
 
 | | Fitur | Deskripsi |
 |---|-------|-----------|
-| 👁️ | **Deteksi Mata On-Device** | Menggunakan **CameraX** + **Google ML Kit Face Detection** dengan *eye landmarks* (`LANDMARK_MODE_ALL`). Sepenuhnya *offline*. |
+| 👁️ | **Beranda & Proteksi Real-Time** | Pemantauan jarak mata/wajah di latar belakang (*Foreground Service*) menggunakan **CameraX** + **Google ML Kit Face Detection** (`LANDMARK_MODE_ALL`), dengan indikator status aktif/nonaktif dan sakelar cepat (*MaterialSwitch*). |
+| 📏 | **Pengaturan Batas Jarak Presisi (25–50 cm)** | Kontrol *stepper* (`-` / `+`) dan *preset chips* (`30 cm`, `35 cm`, `40 cm`) dengan indikator zona otomatis (*Jarak Minimal*, *Rekomendasi Ideal*, *Proteksi Ekstra*) yang terproteksi **PIN Orang Tua**. |
 | 🖤 | **Overlay Layar Penuh** | Peringatan hitam pekat (`SYSTEM_ALERT_WINDOW`) tampil di atas YouTube, game, dan aplikasi lain. Muncul saat terlalu dekat, hilang otomatis saat wajah dijauhkan. |
-| 🔄 | **Latar Belakang Persisten** | Berjalan sebagai *Foreground Service* dengan notifikasi permanen — tetap aktif walau aplikasi utama ditutup. |
 | 🔋 | **Hemat Baterai & Termal** | Throttling kamera **1 frame / detik**, strategi `STRATEGY_KEEP_ONLY_LATEST`, dan penutupan `ImageProxy` yang benar. HP tidak cepat panas. |
 | 🎯 | **Anti False Alarm** | Butuh **2 deteksi berturut-turut** sebelum overlay ditampilkan, sehingga tidak berkedip saat anak sekadar lewat. |
-| 🔐 | **PIN Orang Tua** | Mematikan perlindungan atau mengubah sensitivitas jarak wajib verifikasi PIN (default `1234`). |
-| 🎚️ | **Sensitivitas yang Bisa Diatur** | Slider jarak aman untuk menyesuaikan seberapa dekat sebelum peringatan muncul. |
+| 🔐 | **Mode Demo Langsung & Akun Orang Tua Opsional** | Dapat langsung digunakan setelah *onboarding* tanpa wajib login, serta mendukung autentikasi **Firebase Email/Password** opsional untuk keamanan akun dan pemulihan PIN. |
+| 🧭 | **Navigasi 3 Tab & Ubah PIN** | Menu bawah Material 3 dengan akses cepat ke **Proteksi**, **Ubah PIN**, dan **Akun / Keluar**. |
 
 ## ⚙️ Cara Kerja
 
@@ -106,7 +106,9 @@ Lalu:
 1. Aktifkan **USB Debugging** di perangkat Android fisik.
 2. Hubungkan perangkat via USB dan pilih perangkat di Android Studio.
 3. Klik **Run ▶** (`Shift + F10`).
-4. Tekan **Aktifkan Perlindungan**, lalu ikuti urutan izin di bawah.
+4. Lewati atau selesaikan halaman **Onboarding**, lalu langsung masuk ke **Beranda Proteksi** (Mode Demo).
+5. Aktifkan sakelar **Proteksi Layar Anak**, lalu berikan urutan izin di bawah.
+6. Atur batas jarak aman (`25–50 cm`) menggunakan tombol `-` / `+` atau *preset chips* (`30 cm`, `35 cm`, `40 cm`), dan ubah PIN default (`1234`) melalui tab **Ubah PIN**.
 
 > 💡 **Disarankan** menggunakan perangkat fisik. Emulator jarang memiliki kamera depan yang andal untuk pengujian deteksi wajah.
 
