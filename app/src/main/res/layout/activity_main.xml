@@ -390,48 +390,38 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- 4. Tombol Ubah PIN -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/changePinButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="16dp"
+                android:text="Ubah PIN Orang Tua (Default: 1234)"
+                android:textColor="@color/brand_primary"
+                app:cornerRadius="16dp"
+                app:icon="@drawable/ic_lock"
+                app:iconTint="@color/brand_primary" />
+
         </LinearLayout>
     </ScrollView>
 
-    <!-- Bottom Navigation -->
+    <!-- Bottom Navigation (Material 3) -->
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="@color/stroke_subtle" />
 
-    <LinearLayout
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavigation"
+        style="@style/Widget.Material3.BottomNavigationView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/surface_card"
-        android:orientation="horizontal"
-        android:paddingVertical="6dp">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/navProtectButton"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Beranda"
-            android:textColor="@color/brand_primary" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/changePinButton"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Ubah PIN"
-            android:textColor="@color/text_secondary" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/logoutButton"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Akun"
-            android:textColor="@color/text_secondary" />
-    </LinearLayout>
+        app:elevation="8dp"
+        app:itemIconTint="@color/bottom_nav_item_color"
+        app:itemTextColor="@color/bottom_nav_item_color"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/bottom_nav_menu" />
 
 </LinearLayout>

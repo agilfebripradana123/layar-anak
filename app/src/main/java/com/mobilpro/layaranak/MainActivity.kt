@@ -17,6 +17,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.slider.Slider
 import com.google.firebase.FirebaseApp
@@ -35,6 +36,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var permCameraIcon: ImageView
     private lateinit var permOverlayIcon: ImageView
     private lateinit var permNotifIcon: ImageView
+    private lateinit var bottomNavigation: BottomNavigationView
 
     private var isParentAuthenticated = false
     private var isDialogShowing = false
@@ -72,6 +74,7 @@ class MainActivity : AppCompatActivity() {
         permCameraIcon = findViewById(R.id.permCameraIcon)
         permOverlayIcon = findViewById(R.id.permOverlayIcon)
         permNotifIcon = findViewById(R.id.permNotifIcon)
+        bottomNavigation = findViewById(R.id.bottomNavigation)
 
         previousThresholdValue = PrefsManager.getThreshold(this).toFloat()
         thresholdSlider.value = previousThresholdValue
@@ -139,20 +142,33 @@ class MainActivity : AppCompatActivity() {
             showChangePinDialog()
         }
 
-        findViewById<Button>(R.id.logoutButton).setOnClickListener {
-            val isLoggedIn = FirebaseApp.getApps(this).isNotEmpty() &&
-                FirebaseAuth.getInstance().currentUser != null
-            if (isLoggedIn) {
-                if (isParentAuthenticated) {
-                    performLogout()
-                } else {
-                    requestPin("Keluar Akun", onValid = {
-                        isParentAuthenticated = true
-                        performLogout()
-                    })
+        bottomNavigation.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_home -> true
+                R.id.nav_guide -> {
+                    val intent = Intent(this, OnboardingActivity::class.java)
+                    intent.putExtra(OnboardingActivity.EXTRA_FORCE_SHOW, true)
+                    startActivity(intent)
+                    false
                 }
-            } else {
-                startActivity(Intent(this, LoginActivity::class.java))
+                R.id.nav_account -> {
+                    val isLoggedIn = FirebaseApp.getApps(this).isNotEmpty() &&
+                        FirebaseAuth.getInstance().currentUser != null
+                    if (isLoggedIn) {
+                        if (isParentAuthenticated) {
+                            performLogout()
+                        } else {
+                            requestPin("Keluar Akun", onValid = {
+                                isParentAuthenticated = true
+                                performLogout()
+                            })
+                        }
+                    } else {
+                        startActivity(Intent(this, LoginActivity::class.java))
+                    }
+                    false
+                }
+                else -> false
             }
         }
     }
@@ -221,7 +237,11 @@ class MainActivity : AppCompatActivity() {
 
         val isLoggedIn = FirebaseApp.getApps(this).isNotEmpty() &&
             FirebaseAuth.getInstance().currentUser != null
-        findViewById<Button>(R.id.logoutButton).text = if (isLoggedIn) "Keluar" else "Akun"
+        bottomNavigation.menu.findItem(R.id.nav_account)?.apply {
+            title = if (isLoggedIn) "Keluar" else "Akun"
+            setIcon(if (isLoggedIn) R.drawable.ic_logout else R.drawable.ic_account_circle)
+        }
+        bottomNavigation.selectedItemId = R.id.nav_home
     }
 
     private fun updateThresholdLabel(value: Float) {
