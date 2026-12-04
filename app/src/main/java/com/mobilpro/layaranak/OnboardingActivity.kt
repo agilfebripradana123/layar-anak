@@ -25,17 +25,17 @@ class OnboardingActivity : AppCompatActivity() {
 
     private val slides = listOf(
         OnboardingSlide(
-            iconRes = android.R.drawable.ic_menu_view,
+            iconRes = R.drawable.ic_eye_shield,
             title = "Lindungi Mata Si Kecil",
             description = "Layar Anak membantu menjaga jarak pandang aman saat anak menonton video atau bermain game di ponsel."
         ),
         OnboardingSlide(
-            iconRes = android.R.drawable.ic_dialog_alert,
+            iconRes = R.drawable.ic_phone_distance,
             title = "Peringatan Otomatis Tanpa Marah",
             description = "Saat wajah terlalu dekat ke layar, layar otomatis tertutup pesan ramah hingga posisi ponsel dijauhkan."
         ),
         OnboardingSlide(
-            iconRes = android.R.drawable.ic_lock_lock,
+            iconRes = R.drawable.ic_lock,
             title = "Privasi Terjaga & Kendali Penuh",
             description = "Deteksi kamera diproses langsung di ponsel tanpa merekam atau menyimpan video, serta dikunci dengan PIN Orang Tua."
         )

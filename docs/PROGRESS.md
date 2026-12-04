@@ -23,6 +23,7 @@
 - [ ] Uji kestabilan baterai dan suhu perangkat selama 15 menit pemakaian aktif
 
 ## 4. Log Perubahan
+- **2026-12-04**: Perombakan UI/UX Material Design 3 berikon vektor di seluruh layar (`MainActivity`, `OnboardingActivity`, `LoginActivity`, `overlay_warning.xml`), penghapusan placeholder logo sementara, penambahan Hero Status Card, Checklist Status Izin, serta palet warna ramah keluarga (`#F8FAFC` / `#0D9488`).
 - **2026-12-04**: Ubah alur awal setelah `OnboardingActivity` langsung menuju `MainActivity` (mode demo langsung aktif); halaman `LoginActivity` diakses opsional melalui tombol **Akun** di navigasi bawah.
 - **2026-12-04**: Jadikan plugin `com.google.gms.google-services` opsional di `app/build.gradle.kts` saat `google-services.json` belum ada, serta tambah fallback Mode Demo di `OnboardingActivity`, `LoginActivity`, dan `MainActivity` agar aplikasi bisa di-build dan dijalankan tanpa setup Firebase Console terlebih dahulu.
 - **2026-12-04**: Pembaruan UI `activity_main.xml`, `colors.xml`, dan `MainActivity.kt` mengikuti desain referensi **Layar Anak** (palet `#FAF8FF` / `#0037B0` / `#006C49`, header status pill, card Tentang Aplikasi, stepper +/- & preset 30/35/40%, serta bottom navigation bar).

@@ -10,12 +10,14 @@ import android.provider.Settings
 import android.text.InputType
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.slider.Slider
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.EmailAuthProvider
@@ -24,11 +26,15 @@ import com.google.firebase.auth.FirebaseAuth
 class MainActivity : AppCompatActivity() {
 
     private lateinit var statusText: TextView
+    private lateinit var heroStatusTitle: TextView
     private lateinit var toggleDescText: TextView
-    private lateinit var startStopButton: Button
+    private lateinit var startStopButton: MaterialButton
     private lateinit var thresholdSlider: Slider
     private lateinit var thresholdValue: TextView
     private lateinit var distanceZoneLabel: TextView
+    private lateinit var permCameraIcon: ImageView
+    private lateinit var permOverlayIcon: ImageView
+    private lateinit var permNotifIcon: ImageView
 
     private var isParentAuthenticated = false
     private var isDialogShowing = false
@@ -57,11 +63,15 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         statusText = findViewById(R.id.statusText)
+        heroStatusTitle = findViewById(R.id.heroStatusTitle)
         toggleDescText = findViewById(R.id.toggleDescText)
         startStopButton = findViewById(R.id.startStopButton)
         thresholdSlider = findViewById(R.id.thresholdSlider)
         thresholdValue = findViewById(R.id.thresholdValue)
         distanceZoneLabel = findViewById(R.id.distanceZoneLabel)
+        permCameraIcon = findViewById(R.id.permCameraIcon)
+        permOverlayIcon = findViewById(R.id.permOverlayIcon)
+        permNotifIcon = findViewById(R.id.permNotifIcon)
 
         previousThresholdValue = PrefsManager.getThreshold(this).toFloat()
         thresholdSlider.value = previousThresholdValue
@@ -183,12 +193,32 @@ class MainActivity : AppCompatActivity() {
                 if (active) R.color.status_active else R.color.status_inactive
             )
         )
+        statusText.setBackgroundColor(
+            ContextCompat.getColor(
+                this,
+                if (active) R.color.status_active_bg else R.color.status_inactive_bg
+            )
+        )
+        heroStatusTitle.text = if (active) "Perlindungan Mata Aktif" else "Perlindungan Nonaktif"
         toggleDescText.text = if (active) {
             "Sensor jarak aktif memantau posisi mata saat ponsel digunakan."
         } else {
-            "Proteksi dijeda sementara. Aktifkan untuk melindungi mata anak."
+            "Aktifkan untuk memantau jarak mata anak secara otomatis."
         }
-        startStopButton.text = if (active) "Matikan" else "Aktifkan"
+        startStopButton.text = if (active) "Hentikan Perlindungan" else "Aktifkan Perlindungan"
+        startStopButton.setIconResource(if (active) R.drawable.ic_stop else R.drawable.ic_play)
+
+        val camOk = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) ==
+            PackageManager.PERMISSION_GRANTED
+        val overlayOk = Settings.canDrawOverlays(this)
+        val notifOk = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+
+        permCameraIcon.setImageResource(if (camOk) R.drawable.ic_check_circle else R.drawable.ic_error_outline)
+        permOverlayIcon.setImageResource(if (overlayOk) R.drawable.ic_check_circle else R.drawable.ic_error_outline)
+        permNotifIcon.setImageResource(if (notifOk) R.drawable.ic_check_circle else R.drawable.ic_error_outline)
+
         val isLoggedIn = FirebaseApp.getApps(this).isNotEmpty() &&
             FirebaseAuth.getInstance().currentUser != null
         findViewById<Button>(R.id.logoutButton).text = if (isLoggedIn) "Keluar" else "Akun"

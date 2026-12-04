@@ -2,19 +2,17 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="status_active">#006C49</color>
-    <color name="status_inactive">#BA1A1A</color>
+    <color name="status_active">#10B981</color>
+    <color name="status_active_bg">#D1FAE5</color>
+    <color name="status_inactive">#F59E0B</color>
+    <color name="status_inactive_bg">#FEF3C7</color>
+    <color name="status_error">#EF4444</color>
 
-    <color name="light_primary">#0037B0</color>
-    <color name="light_on_primary">#FFFFFF</color>
-    <color name="light_secondary">#006C49</color>
-    <color name="light_secondary_container">#6CF8BB</color>
-    <color name="light_on_secondary_container">#00714D</color>
-    <color name="light_surface">#FAF8FF</color>
-    <color name="light_surface_container_lowest">#FFFFFF</color>
-    <color name="light_surface_container_low">#F3F2FE</color>
-    <color name="light_surface_container">#EDEDF9</color>
-    <color name="light_on_surface">#1A1B23</color>
-    <color name="light_on_surface_variant">#434655</color>
-    <color name="light_outline_variant">#C4C5D7</color>
+    <color name="brand_primary">#0D9488</color>
+    <color name="brand_primary_soft">#CCFBF1</color>
+    <color name="bg_main">#F8FAFC</color>
+    <color name="surface_card">#FFFFFF</color>
+    <color name="stroke_subtle">#E2E8F0</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#64748B</color>
 </resources>
