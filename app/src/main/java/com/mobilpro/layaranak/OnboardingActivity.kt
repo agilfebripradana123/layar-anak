@@ -45,19 +45,10 @@ class OnboardingActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         val forceShow = intent.getBooleanExtra(EXTRA_FORCE_SHOW, false)
-        if (!forceShow) {
-            val isLoggedIn = FirebaseApp.getApps(this).isNotEmpty() &&
-                FirebaseAuth.getInstance().currentUser != null
-            if (isLoggedIn) {
-                startActivity(Intent(this, MainActivity::class.java))
-                finish()
-                return
-            }
-            if (PrefsManager.isOnboardingCompleted(this)) {
-                startActivity(Intent(this, LoginActivity::class.java))
-                finish()
-                return
-            }
+        if (!forceShow && PrefsManager.isOnboardingCompleted(this)) {
+            startActivity(Intent(this, MainActivity::class.java))
+            finish()
+            return
         }
 
         setContentView(R.layout.activity_onboarding)
@@ -110,7 +101,7 @@ class OnboardingActivity : AppCompatActivity() {
     private fun completeOnboarding(forceShow: Boolean) {
         PrefsManager.setOnboardingCompleted(this, true)
         if (!forceShow) {
-            startActivity(Intent(this, LoginActivity::class.java))
+            startActivity(Intent(this, MainActivity::class.java))
         }
         finish()
     }

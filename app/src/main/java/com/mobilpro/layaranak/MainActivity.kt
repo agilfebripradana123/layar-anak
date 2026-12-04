@@ -130,13 +130,19 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<Button>(R.id.logoutButton).setOnClickListener {
-            if (isParentAuthenticated) {
-                performLogout()
-            } else {
-                requestPin("Keluar Akun", onValid = {
-                    isParentAuthenticated = true
+            val isLoggedIn = FirebaseApp.getApps(this).isNotEmpty() &&
+                FirebaseAuth.getInstance().currentUser != null
+            if (isLoggedIn) {
+                if (isParentAuthenticated) {
                     performLogout()
-                })
+                } else {
+                    requestPin("Keluar Akun", onValid = {
+                        isParentAuthenticated = true
+                        performLogout()
+                    })
+                }
+            } else {
+                startActivity(Intent(this, LoginActivity::class.java))
             }
         }
     }
@@ -183,6 +189,9 @@ class MainActivity : AppCompatActivity() {
             "Proteksi dijeda sementara. Aktifkan untuk melindungi mata anak."
         }
         startStopButton.text = if (active) "Matikan" else "Aktifkan"
+        val isLoggedIn = FirebaseApp.getApps(this).isNotEmpty() &&
+            FirebaseAuth.getInstance().currentUser != null
+        findViewById<Button>(R.id.logoutButton).text = if (isLoggedIn) "Keluar" else "Akun"
     }
 
     private fun updateThresholdLabel(value: Float) {
