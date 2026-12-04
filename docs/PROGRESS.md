@@ -1,4 +1,4 @@
-# Progress Pengembangan — Jaga Anak
+# Progress Pengembangan — Layar Anak
 
 ## 1. Status Proyek & Ringkasan Fase 1
 - **Status**: Implementasi kode dasar **MVP Fase 1 (Eye Distance Guard)** telah selesai dibuat dan siap masuk tahap verifikasi build serta pengujian perangkat.
@@ -7,6 +7,8 @@
 - [x] `gradle/libs.versions.toml` & `app/build.gradle.kts` (CameraX, ML Kit Face Detection, Lifecycle Service, `compileSdk = 35`)
 - [x] `app/src/main/AndroidManifest.xml` (Permissions `CAMERA`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CAMERA`, `SYSTEM_ALERT_WINDOW`, `POST_NOTIFICATIONS`, serta registrasi `EyeGuardService`)
 - [x] `app/src/main/res/values/strings.xml` & `colors.xml`
+- [x] `app/src/main/res/layout/activity_onboarding.xml`, `item_onboarding.xml`, `OnboardingActivity.kt`, `OnboardingAdapter.kt`
+- [x] `app/src/main/res/layout/activity_login.xml` & `LoginActivity.kt` (Firebase Email/Password Auth)
 - [x] `app/src/main/res/layout/activity_main.xml` & `app/src/main/java/com/mobilpro/layaranak/MainActivity.kt`
 - [x] `app/src/main/res/layout/overlay_warning.xml`
 - [x] `app/src/main/java/com/mobilpro/layaranak/WarningOverlayManager.kt`
@@ -21,7 +23,8 @@
 - [ ] Uji kestabilan baterai dan suhu perangkat selama 15 menit pemakaian aktif
 
 ## 4. Log Perubahan
+- **2026-12-04**: Rebranding global dari "Jaga Anak" ke **Layar Anak**, penambahan halaman pengantar `OnboardingActivity` (`ViewPager2`), integrasi **Firebase Authentication (Email & Password)** di `LoginActivity`, serta tombol Logout terproteksi PIN dan reset PIN via re-autentikasi Firebase di `MainActivity`.
 - **2026-12-04**: Penambahan aturan wajib otomatisasi Git (`commit` & `push` ke `origin/main` di setiap akhir sesi) pada `./agent.md`.
 - **2026-12-04**: Pembuatan `README.md` di root proyek dan persiapan publikasi ke repositori GitHub.
 - **2026-12-04**: Perbaikan bug UX slider & sesi autentikasi PIN di `MainActivity` (tambah `isParentAuthenticated` yang di-reset di `onResume()`, pindahkan pengecekan PIN ke `Slider.OnSliderTouchListener.onStopTrackingTouch` dengan auto-revert ke `previousThresholdValue` jika dibatalkan, serta guard `isDialogShowing`).
-- **2026-12-04**: Inisialisasi arsitektur MVP Fase 1 "Jaga Anak" (Eye Distance Guard) beserta dokumen standar `agent.md` dan `docs/PROGRESS.md`.
+- **2026-12-04**: Inisialisasi arsitektur MVP Fase 1 "Layar Anak" (Eye Distance Guard) beserta dokumen standar `agent.md` dan `docs/PROGRESS.md`.

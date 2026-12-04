@@ -17,6 +17,8 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.slider.Slider
+import com.google.firebase.auth.EmailAuthProvider
+import com.google.firebase.auth.FirebaseAuth
 
 class MainActivity : AppCompatActivity() {
 
@@ -108,6 +110,17 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.changePinButton).setOnClickListener {
             showChangePinDialog()
+        }
+
+        findViewById<Button>(R.id.logoutButton).setOnClickListener {
+            if (isParentAuthenticated) {
+                performLogout()
+            } else {
+                requestPin("Keluar Akun", onValid = {
+                    isParentAuthenticated = true
+                    performLogout()
+                })
+            }
         }
     }
 
@@ -205,6 +218,7 @@ class MainActivity : AppCompatActivity() {
             .setView(input)
             .setPositiveButton("OK", null)
             .setNegativeButton("Batal", null)
+            .setNeutralButton("Lupa PIN?", null)
             .create()
 
         dialog.setOnShowListener {
@@ -216,6 +230,10 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     input.error = "PIN salah"
                 }
+            }
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                dialog.dismiss()
+                showForgotPinDialog()
             }
         }
 
@@ -230,35 +248,83 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showChangePinDialog() {
-        val proceed = {
-            val newPinInput = EditText(this).apply {
-                inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
-                hint = "PIN baru (4-6 angka)"
-            }
-            AlertDialog.Builder(this)
-                .setTitle("PIN Baru")
-                .setView(newPinInput)
-                .setPositiveButton("Simpan") { _, _ ->
-                    val pin = newPinInput.text.toString()
-                    if (pin.length in 4..6) {
-                        PrefsManager.setPin(this, pin)
-                        Toast.makeText(this, "PIN berhasil diubah", Toast.LENGTH_SHORT).show()
-                    } else {
-                        Toast.makeText(this, "PIN harus 4-6 angka", Toast.LENGTH_SHORT).show()
-                    }
-                }
-                .setNegativeButton("Batal", null)
-                .show()
-        }
-
         if (isParentAuthenticated) {
-            proceed()
+            showNewPinDialog()
         } else {
             requestPin("Ubah PIN", onValid = {
                 isParentAuthenticated = true
                 refreshStatus()
-                proceed()
+                showNewPinDialog()
             })
         }
+    }
+
+    private fun showNewPinDialog() {
+        val newPinInput = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            hint = "PIN baru (4-6 angka)"
+        }
+        AlertDialog.Builder(this)
+            .setTitle("PIN Baru")
+            .setView(newPinInput)
+            .setPositiveButton("Simpan") { _, _ ->
+                val pin = newPinInput.text.toString()
+                if (pin.length in 4..6) {
+                    PrefsManager.setPin(this, pin)
+                    Toast.makeText(this, "PIN berhasil diubah", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this, "PIN harus 4-6 angka", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    private fun showForgotPinDialog() {
+        val user = FirebaseAuth.getInstance().currentUser
+        val email = user?.email
+        if (user == null || email.isNullOrEmpty()) {
+            Toast.makeText(this, "Akun tidak ditemukan. Silakan login ulang.", Toast.LENGTH_LONG).show()
+            return
+        }
+
+        val passwordInput = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            hint = "Password akun ($email)"
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle("Reset PIN Orang Tua")
+            .setMessage("Masukkan password akun Firebase Anda untuk mengatur ulang PIN.")
+            .setView(passwordInput)
+            .setPositiveButton("Verifikasi") { _, _ ->
+                val password = passwordInput.text.toString()
+                if (password.isEmpty()) {
+                    Toast.makeText(this, "Password tidak boleh kosong", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                val credential = EmailAuthProvider.getCredential(email, password)
+                user.reauthenticate(credential)
+                    .addOnSuccessListener {
+                        isParentAuthenticated = true
+                        refreshStatus()
+                        showNewPinDialog()
+                    }
+                    .addOnFailureListener {
+                        Toast.makeText(this, "Password salah atau gagal verifikasi.", Toast.LENGTH_LONG).show()
+                    }
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    private fun performLogout() {
+        if (PrefsManager.isServiceActive(this)) {
+            EyeGuardService.stop(this)
+            PrefsManager.setServiceActive(this, false)
+        }
+        FirebaseAuth.getInstance().signOut()
+        startActivity(Intent(this, LoginActivity::class.java))
+        finish()
     }
 }

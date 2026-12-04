@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Jaga Anak</string>
-    <string name="notification_channel_name">Jaga Anak</string>
-    <string name="notification_title">Jaga Anak aktif melindungi jarak pandang mata</string>
+    <string name="app_name">Layar Anak</string>
+    <string name="notification_channel_name">Layar Anak</string>
+    <string name="notification_title">Layar Anak aktif melindungi jarak pandang mata</string>
 </resources>

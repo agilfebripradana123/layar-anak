@@ -1,6 +1,6 @@
 <div align="center">
 
-# 👁️ Jaga Anak (Layar Anak)
+# 👁️ Layar Anak
 
 **Aplikasi *Parental Control* native Android untuk menjaga kesehatan mata anak.**
 
@@ -18,10 +18,10 @@ atau bermain *game*.
 
 ---
 
-> **Kenapa Jaga Anak?**
+> **Kenapa Layar Anak?**
 > Anak sering menempelkan wajah ke layar tanpa sadar. Paparan jarak dekat dalam waktu lama
 > meningkatkan risiko mata lelah (*digital eye strain*) dan miopia pada anak.
-> **Jaga Anak** bertindak seperti "penjaga" yang mengingatkan anak untuk mundur — otomatis, ramah anak, dan tanpa perlu dipantau terus-menerus.
+> **Layar Anak** bertindak seperti "penjaga" yang mengingatkan anak untuk mundur — otomatis, ramah anak, dan tanpa perlu dipantau terus-menerus.
 
 ## 📑 Daftar Isi
 

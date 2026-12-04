@@ -11,7 +11,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:text="Jaga Anak"
+        android:text="Layar Anak"
         android:textSize="28sp"
         android:textStyle="bold" />
 
@@ -99,5 +99,14 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
         android:text="Ubah PIN Orang Tua (Default: 1234)" />
+
+    <Button
+        android:id="@+id/logoutButton"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Keluar Akun (Logout)"
+        android:textColor="@color/status_inactive" />
 
 </LinearLayout>

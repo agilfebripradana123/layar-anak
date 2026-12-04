@@ -1,4 +1,4 @@
-# agent.md — Standar Pengembangan Aplikasi "Jaga Anak"
+# agent.md — Standar Pengembangan Aplikasi "Layar Anak"
 
 ## 1. Visi & Tujuan Aplikasi
 - **Fokus Saat Ini (MVP Fase 1)**: **Eye Distance Guard** — layanan latar belakang (Foreground Service) yang memantau jarak wajah/mata anak ke layar HP menggunakan kamera depan dan menampilkan layar overlay hitam penuh saat jarak terlalu dekat.
@@ -13,14 +13,18 @@
 - **UI**: XML Layouts (`activity_main.xml`, `overlay_warning.xml`) dengan Material Components (`MaterialCardView`, `Slider`)
 - **SDK**: `minSdk = 26`, `compileSdk = 35`, `targetSdk = 34`
 - **Komponen Utama**:
-  - `MainActivity`: Pengaturan status layanan, slider sensitivitas jarak, pengecekan/permintaan runtime permission, dan proteksi PIN Orang Tua.
+  - `OnboardingActivity`: Halaman pengantar keterangan aplikasi (`ViewPager2` 3 slide) dengan auto-skip ke `MainActivity` (jika sudah login Firebase) atau `LoginActivity` (jika sudah selesai onboarding).
+  - `LoginActivity`: Gerbang autentikasi akun orang tua menggunakan Firebase Authentication (Email & Password, Register, Lupa Password).
+  - `MainActivity`: Pengaturan status layanan, slider sensitivitas jarak, pengecekan/permintaan runtime permission, proteksi PIN Orang Tua (termasuk reset PIN via re-autentikasi Firebase), dan tombol Logout terproteksi PIN.
   - `EyeGuardService` (`LifecycleService`): Foreground Service (`foregroundServiceType="camera"`) yang menjalankan CameraX + ML Kit.
   - `WarningOverlayManager`: Pengelola `WindowManager` overlay (`TYPE_APPLICATION_OVERLAY`).
-  - `PrefsManager`: Penyimpanan lokal `SharedPreferences` (`jaga_anak_prefs`) untuk PIN, threshold jarak, dan status layanan.
+  - `PrefsManager`: Penyimpanan lokal `SharedPreferences` (`jaga_anak_prefs`) untuk PIN, threshold jarak, status layanan, dan flag onboarding.
 - **Library Utama**:
   - CameraX: `androidx.camera:camera-core`, `camera-camera2`, `camera-lifecycle`
   - ML Kit Face Detection: `com.google.mlkit:face-detection` (`LANDMARK_MODE_ALL`)
   - Lifecycle Service: `androidx.lifecycle:lifecycle-service`
+  - Firebase Authentication: `com.google.firebase:firebase-auth` (via `firebase-bom`)
+  - ViewPager2: `androidx.viewpager2:viewpager2`
 
 ## 3. Aturan Wajib (Strict Constraints) untuk AI Agent
 1. **Kepatuhan Android 14/15+**:
