@@ -21,6 +21,7 @@
 - [ ] Uji kestabilan baterai dan suhu perangkat selama 15 menit pemakaian aktif
 
 ## 4. Log Perubahan
+- **2026-12-04**: Penambahan aturan wajib otomatisasi Git (`commit` & `push` ke `origin/main` di setiap akhir sesi) pada `./agent.md`.
 - **2026-12-04**: Pembuatan `README.md` di root proyek dan persiapan publikasi ke repositori GitHub.
 - **2026-12-04**: Perbaikan bug UX slider & sesi autentikasi PIN di `MainActivity` (tambah `isParentAuthenticated` yang di-reset di `onResume()`, pindahkan pengecekan PIN ke `Slider.OnSliderTouchListener.onStopTrackingTouch` dengan auto-revert ke `previousThresholdValue` jika dibatalkan, serta guard `isDialogShowing`).
 - **2026-12-04**: Inisialisasi arsitektur MVP Fase 1 "Jaga Anak" (Eye Distance Guard) beserta dokumen standar `agent.md` dan `docs/PROGRESS.md`.

@@ -36,6 +36,9 @@
    - Wajib mempertahankan konfirmasi deteksi berturut-turut (`CONSECUTIVE_DETECTIONS_REQUIRED = 2`) sebelum memunculkan overlay hitam.
 5. **Keamanan**:
    - Wajib mempertahankan proteksi PIN Orang Tua (`PrefsManager`) sebelum mematikan layanan atau mengubah sensitivitas jarak saat layanan aktif.
+6. **Wajib Auto Commit & Push di Akhir Setiap Sesi**:
+   - Setiap kali AI Agent menyelesaikan tugas/perubahan dalam satu sesi (setelah kode terverifikasi dan `./docs/PROGRESS.md` diperbarui), agen **WAJIB** menjalankan `git add .`, `git commit -m "<pesan commit deskriptif sesuai Conventional Commits>"`, dan `git push origin main` ke `https://github.com/agilfebripradana123/layar-anak.git` tanpa perlu menunggu perintah ulang dari pengguna.
+   - Pastikan tidak pernah meng-commit file sensitif atau hasil build (`local.properties`, `build/`, `.gradle/`, file keystore `.jks`/`.keystore`).
 
 ## 4. Roadmap Pengembangan
 - **Fase 1 (MVP Eye Guard)**: Foreground Service kamera, deteksi jarak mata/wajah dengan ML Kit, overlay hitam penuh, slider sensitivitas, dan proteksi PIN Orang Tua.
