@@ -12,6 +12,8 @@ object PrefsManager {
 
     private const val DEFAULT_PIN = "1234"
     const val DEFAULT_THRESHOLD = 35 // Persentase lebar wajah/jarak terhadap lebar frame (20..60)
+    const val DEFAULT_DISTANCE_CM = 35 // Jarak aman dalam cm (25..50)
+    private const val KEY_DISTANCE_CM = "distance_cm"
 
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
@@ -28,6 +30,19 @@ object PrefsManager {
 
     fun setThreshold(context: Context, threshold: Int) {
         prefs(context).edit().putInt(KEY_THRESHOLD, threshold).apply()
+    }
+
+    fun getDistanceCm(context: Context): Int =
+        prefs(context).getInt(KEY_DISTANCE_CM, DEFAULT_DISTANCE_CM).coerceIn(25, 50)
+
+    fun setDistanceCm(context: Context, distanceCm: Int) {
+        val clamped = distanceCm.coerceIn(25, 50)
+        // Konversi cm (25..50) ke threshold rasio wajah (50%..25%): makin besar cm, makin sensitif/jauh
+        val mappedThreshold = (75 - clamped).coerceIn(25, 50)
+        prefs(context).edit()
+            .putInt(KEY_DISTANCE_CM, clamped)
+            .putInt(KEY_THRESHOLD, mappedThreshold)
+            .apply()
     }
 
     fun isServiceActive(context: Context): Boolean =

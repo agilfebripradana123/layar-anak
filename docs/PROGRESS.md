@@ -23,6 +23,7 @@
 - [ ] Uji kestabilan baterai dan suhu perangkat selama 15 menit pemakaian aktif
 
 ## 4. Log Perubahan
+- **2026-12-04**: Penerapan desain **Beranda & Batas Jarak** sesuai mockup HTML (`#FAF8FF` / `#0037B0` / `#006C49`), sticky top header dengan status pill, 3 kartu utama (`Tentang Aplikasi`, `Proteksi Layar Anak` dengan `MaterialSwitch`, `Batas Jarak Aman` berbasis sentimeter `25–50 cm` dengan stepper `-`/`+` & preset chips `30/35/40 cm`), serta 3-tab Bottom Navigation (`Proteksi`, `Ubah PIN`, `Akun`/`Keluar`).
 - **2026-12-04**: Penambahan ikon vektor Material (`ic_menu_book`, `ic_account_circle`, `ic_logout`) dan pembaruan **Material 3 `BottomNavigationView`** (`bottom_nav_menu.xml`, `bottom_nav_item_color.xml`) di `activity_main.xml` & `MainActivity.kt` dengan sinkronisasi tab `Beranda` / `Panduan` / `Akun` (atau `Keluar` saat login).
 - **2026-12-04**: Perombakan UI/UX Material Design 3 berikon vektor di seluruh layar (`MainActivity`, `OnboardingActivity`, `LoginActivity`, `overlay_warning.xml`), penghapusan placeholder logo sementara, penambahan Hero Status Card, Checklist Status Izin, serta palet warna ramah keluarga (`#F8FAFC` / `#0D9488`).
 - **2026-12-04**: Ubah alur awal setelah `OnboardingActivity` langsung menuju `MainActivity` (mode demo langsung aktif); halaman `LoginActivity` diakses opsional melalui tombol **Akun** di navigasi bawah.

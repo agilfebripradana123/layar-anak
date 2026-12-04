@@ -3,14 +3,15 @@ package com.mobilpro.layaranak
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.text.InputType
-import android.widget.Button
+import android.view.View
 import android.widget.EditText
-import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,28 +20,28 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.slider.Slider
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 
 class MainActivity : AppCompatActivity() {
 
+    private lateinit var headerStatusPill: LinearLayout
+    private lateinit var headerStatusDot: View
     private lateinit var statusText: TextView
-    private lateinit var heroStatusTitle: TextView
     private lateinit var toggleDescText: TextView
-    private lateinit var startStopButton: MaterialButton
-    private lateinit var thresholdSlider: Slider
-    private lateinit var thresholdValue: TextView
+    private lateinit var protectionSwitch: MaterialSwitch
+    private lateinit var distanceValueText: TextView
     private lateinit var distanceZoneLabel: TextView
-    private lateinit var permCameraIcon: ImageView
-    private lateinit var permOverlayIcon: ImageView
-    private lateinit var permNotifIcon: ImageView
+    private lateinit var preset30Button: MaterialButton
+    private lateinit var preset35Button: MaterialButton
+    private lateinit var preset40Button: MaterialButton
     private lateinit var bottomNavigation: BottomNavigationView
 
     private var isParentAuthenticated = false
     private var isDialogShowing = false
-    private var previousThresholdValue = PrefsManager.DEFAULT_THRESHOLD.toFloat()
+    private var isUpdatingSwitch = false
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -57,6 +58,7 @@ class MainActivity : AppCompatActivity() {
                 "Izin kamera dibutuhkan untuk perlindungan mata",
                 Toast.LENGTH_LONG
             ).show()
+            refreshStatus()
         }
     }
 
@@ -64,91 +66,57 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        headerStatusPill = findViewById(R.id.headerStatusPill)
+        headerStatusDot = findViewById(R.id.headerStatusDot)
         statusText = findViewById(R.id.statusText)
-        heroStatusTitle = findViewById(R.id.heroStatusTitle)
         toggleDescText = findViewById(R.id.toggleDescText)
-        startStopButton = findViewById(R.id.startStopButton)
-        thresholdSlider = findViewById(R.id.thresholdSlider)
-        thresholdValue = findViewById(R.id.thresholdValue)
+        protectionSwitch = findViewById(R.id.protectionSwitch)
+        distanceValueText = findViewById(R.id.distanceValueText)
         distanceZoneLabel = findViewById(R.id.distanceZoneLabel)
-        permCameraIcon = findViewById(R.id.permCameraIcon)
-        permOverlayIcon = findViewById(R.id.permOverlayIcon)
-        permNotifIcon = findViewById(R.id.permNotifIcon)
+        preset30Button = findViewById(R.id.preset30Button)
+        preset35Button = findViewById(R.id.preset35Button)
+        preset40Button = findViewById(R.id.preset40Button)
         bottomNavigation = findViewById(R.id.bottomNavigation)
 
-        previousThresholdValue = PrefsManager.getThreshold(this).toFloat()
-        thresholdSlider.value = previousThresholdValue
-        updateThresholdLabel(previousThresholdValue)
+        updateDistanceUI(PrefsManager.getDistanceCm(this))
 
-        thresholdSlider.addOnChangeListener { _, value, fromUser ->
-            if (fromUser) {
-                updateThresholdLabel(value)
-            }
+        findViewById<MaterialButton>(R.id.btnDistMinus).setOnClickListener {
+            val current = PrefsManager.getDistanceCm(this)
+            if (current > 25) applyDistanceChange(current - 1)
         }
-
-        thresholdSlider.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
-            override fun onStartTrackingTouch(slider: Slider) {
-                previousThresholdValue = PrefsManager.getThreshold(this@MainActivity).toFloat()
-            }
-
-            override fun onStopTrackingTouch(slider: Slider) {
-                if (PrefsManager.isServiceActive(this@MainActivity) && !isParentAuthenticated) {
-                    requestPin(
-                        title = "Ubah Batas Jarak",
-                        onValid = {
-                            isParentAuthenticated = true
-                            PrefsManager.setThreshold(this@MainActivity, slider.value.toInt())
-                            refreshStatus()
-                        },
-                        onCancel = {
-                            slider.value = previousThresholdValue
-                            updateThresholdLabel(previousThresholdValue)
-                        }
-                    )
-                } else {
-                    PrefsManager.setThreshold(this@MainActivity, slider.value.toInt())
-                }
-            }
-        })
-
-        findViewById<Button>(R.id.btnDistMinus).setOnClickListener {
-            val next = (thresholdSlider.value - 5f).coerceAtLeast(20f)
-            applyDistanceChange(next)
+        findViewById<MaterialButton>(R.id.btnDistPlus).setOnClickListener {
+            val current = PrefsManager.getDistanceCm(this)
+            if (current < 50) applyDistanceChange(current + 1)
         }
-        findViewById<Button>(R.id.btnDistPlus).setOnClickListener {
-            val next = (thresholdSlider.value + 5f).coerceAtMost(60f)
-            applyDistanceChange(next)
-        }
-        findViewById<Button>(R.id.preset30Button).setOnClickListener { applyDistanceChange(30f) }
-        findViewById<Button>(R.id.preset35Button).setOnClickListener { applyDistanceChange(35f) }
-        findViewById<Button>(R.id.preset40Button).setOnClickListener { applyDistanceChange(40f) }
+        preset30Button.setOnClickListener { applyDistanceChange(30) }
+        preset35Button.setOnClickListener { applyDistanceChange(35) }
+        preset40Button.setOnClickListener { applyDistanceChange(40) }
 
-        startStopButton.setOnClickListener {
-            if (PrefsManager.isServiceActive(this)) {
+        protectionSwitch.setOnCheckedChangeListener { _, isChecked ->
+            if (isUpdatingSwitch) return@setOnCheckedChangeListener
+            if (isChecked) {
+                checkPermissionsAndStart()
+            } else {
                 if (isParentAuthenticated) {
                     stopEyeGuard()
                 } else {
+                    // Kembalikan switch ke ON sementara menunggu verifikasi PIN
+                    isUpdatingSwitch = true
+                    protectionSwitch.isChecked = true
+                    isUpdatingSwitch = false
                     requestPin("Matikan Perlindungan", onValid = {
                         isParentAuthenticated = true
                         stopEyeGuard()
                     })
                 }
-            } else {
-                checkPermissionsAndStart()
             }
-        }
-
-        findViewById<Button>(R.id.changePinButton).setOnClickListener {
-            showChangePinDialog()
         }
 
         bottomNavigation.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_home -> true
-                R.id.nav_guide -> {
-                    val intent = Intent(this, OnboardingActivity::class.java)
-                    intent.putExtra(OnboardingActivity.EXTRA_FORCE_SHOW, true)
-                    startActivity(intent)
+                R.id.nav_pin -> {
+                    showChangePinDialog()
                     false
                 }
                 R.id.nav_account -> {
@@ -180,60 +148,68 @@ class MainActivity : AppCompatActivity() {
         refreshStatus()
     }
 
-    private fun applyDistanceChange(newValue: Float) {
+    private fun applyDistanceChange(newCm: Int) {
         if (PrefsManager.isServiceActive(this) && !isParentAuthenticated) {
             requestPin("Ubah Batas Jarak", onValid = {
                 isParentAuthenticated = true
-                thresholdSlider.value = newValue
-                updateThresholdLabel(newValue)
-                PrefsManager.setThreshold(this, newValue.toInt())
+                PrefsManager.setDistanceCm(this, newCm)
+                updateDistanceUI(newCm)
                 refreshStatus()
             })
         } else {
-            thresholdSlider.value = newValue
-            updateThresholdLabel(newValue)
-            PrefsManager.setThreshold(this, newValue.toInt())
+            PrefsManager.setDistanceCm(this, newCm)
+            updateDistanceUI(newCm)
         }
+    }
+
+    private fun updateDistanceUI(distanceCm: Int) {
+        distanceValueText.text = distanceCm.toString()
+        distanceZoneLabel.text = when {
+            distanceCm < 30 -> "Jarak Minimal"
+            distanceCm <= 38 -> "Rekomendasi Ideal"
+            else -> "Proteksi Ekstra"
+        }
+        stylePresetChip(preset30Button, distanceCm == 30)
+        stylePresetChip(preset35Button, distanceCm == 35)
+        stylePresetChip(preset40Button, distanceCm == 40)
+    }
+
+    private fun stylePresetChip(button: MaterialButton, selected: Boolean) {
+        val primary = ContextCompat.getColor(this, R.color.light_primary)
+        val surfaceLow = ContextCompat.getColor(this, R.color.light_surface_container_low)
+        val surfaceLowest = ContextCompat.getColor(this, R.color.light_surface_container_lowest)
+        val onSurface = ContextCompat.getColor(this, R.color.light_on_surface)
+        val outline = ContextCompat.getColor(this, R.color.light_outline_variant)
+
+        button.backgroundTintList = ColorStateList.valueOf(if (selected) surfaceLow else surfaceLowest)
+        button.strokeColor = ColorStateList.valueOf(if (selected) primary else outline)
+        button.setTextColor(if (selected) primary else onSurface)
     }
 
     private fun refreshStatus() {
         val active = PrefsManager.isServiceActive(this)
-        statusText.text = when {
-            active && isParentAuthenticated -> "Aktif (Orang Tua)"
-            active -> "Aktif"
-            else -> "Nonaktif"
-        }
+        isUpdatingSwitch = true
+        protectionSwitch.isChecked = active
+        isUpdatingSwitch = false
+
+        headerStatusPill.setBackgroundResource(
+            if (active) R.drawable.bg_pill_active else R.drawable.bg_pill_inactive
+        )
+        headerStatusDot.setBackgroundResource(
+            if (active) R.drawable.bg_dot_green else R.drawable.bg_dot_gray
+        )
+        statusText.text = if (active) "Aktif" else "Nonaktif"
         statusText.setTextColor(
             ContextCompat.getColor(
                 this,
-                if (active) R.color.status_active else R.color.status_inactive
+                if (active) R.color.light_on_secondary_container else R.color.light_on_surface_variant
             )
         )
-        statusText.setBackgroundColor(
-            ContextCompat.getColor(
-                this,
-                if (active) R.color.status_active_bg else R.color.status_inactive_bg
-            )
-        )
-        heroStatusTitle.text = if (active) "Perlindungan Mata Aktif" else "Perlindungan Nonaktif"
         toggleDescText.text = if (active) {
             "Sensor jarak aktif memantau posisi mata saat ponsel digunakan."
         } else {
-            "Aktifkan untuk memantau jarak mata anak secara otomatis."
+            "Proteksi dijeda sementara. Aktifkan kembali untuk melindungi mata anak."
         }
-        startStopButton.text = if (active) "Hentikan Perlindungan" else "Aktifkan Perlindungan"
-        startStopButton.setIconResource(if (active) R.drawable.ic_stop else R.drawable.ic_play)
-
-        val camOk = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) ==
-            PackageManager.PERMISSION_GRANTED
-        val overlayOk = Settings.canDrawOverlays(this)
-        val notifOk = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
-
-        permCameraIcon.setImageResource(if (camOk) R.drawable.ic_check_circle else R.drawable.ic_error_outline)
-        permOverlayIcon.setImageResource(if (overlayOk) R.drawable.ic_check_circle else R.drawable.ic_error_outline)
-        permNotifIcon.setImageResource(if (notifOk) R.drawable.ic_check_circle else R.drawable.ic_error_outline)
 
         val isLoggedIn = FirebaseApp.getApps(this).isNotEmpty() &&
             FirebaseAuth.getInstance().currentUser != null
@@ -242,16 +218,6 @@ class MainActivity : AppCompatActivity() {
             setIcon(if (isLoggedIn) R.drawable.ic_logout else R.drawable.ic_account_circle)
         }
         bottomNavigation.selectedItemId = R.id.nav_home
-    }
-
-    private fun updateThresholdLabel(value: Float) {
-        val pct = value.toInt()
-        thresholdValue.text = "$pct%"
-        distanceZoneLabel.text = when {
-            pct < 30 -> "Proteksi Ekstra"
-            pct <= 40 -> "Rekomendasi Ideal"
-            else -> "Jarak Minimal"
-        }
     }
 
     private fun checkPermissionsAndStart() {
@@ -274,6 +240,7 @@ class MainActivity : AppCompatActivity() {
                     Uri.parse("package:$packageName")
                 )
             )
+            refreshStatus()
             return
         }
 

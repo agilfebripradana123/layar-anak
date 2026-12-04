@@ -2,12 +2,12 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_home"
-        android:icon="@drawable/ic_eye_shield"
-        android:title="Beranda" />
+        android:icon="@drawable/ic_shield"
+        android:title="Proteksi" />
     <item
-        android:id="@+id/nav_guide"
-        android:icon="@drawable/ic_menu_book"
-        android:title="Panduan" />
+        android:id="@+id/nav_pin"
+        android:icon="@drawable/ic_pin"
+        android:title="Ubah PIN" />
     <item
         android:id="@+id/nav_account"
         android:icon="@drawable/ic_account_circle"
