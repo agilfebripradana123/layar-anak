@@ -23,6 +23,7 @@
 - [ ] Uji kestabilan baterai dan suhu perangkat selama 15 menit pemakaian aktif
 
 ## 4. Log Perubahan
+- **2026-12-04**: Pembaruan UI `activity_main.xml`, `colors.xml`, dan `MainActivity.kt` mengikuti desain referensi **Layar Anak** (palet `#FAF8FF` / `#0037B0` / `#006C49`, header status pill, card Tentang Aplikasi, stepper +/- & preset 30/35/40%, serta bottom navigation bar).
 - **2026-12-04**: Rebranding global dari "Jaga Anak" ke **Layar Anak**, penambahan halaman pengantar `OnboardingActivity` (`ViewPager2`), integrasi **Firebase Authentication (Email & Password)** di `LoginActivity`, serta tombol Logout terproteksi PIN dan reset PIN via re-autentikasi Firebase di `MainActivity`.
 - **2026-12-04**: Penambahan aturan wajib otomatisasi Git (`commit` & `push` ke `origin/main` di setiap akhir sesi) pada `./agent.md`.
 - **2026-12-04**: Pembuatan `README.md` di root proyek dan persiapan publikasi ke repositori GitHub.

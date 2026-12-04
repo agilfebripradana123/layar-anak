@@ -23,9 +23,11 @@ import com.google.firebase.auth.FirebaseAuth
 class MainActivity : AppCompatActivity() {
 
     private lateinit var statusText: TextView
+    private lateinit var toggleDescText: TextView
     private lateinit var startStopButton: Button
     private lateinit var thresholdSlider: Slider
     private lateinit var thresholdValue: TextView
+    private lateinit var distanceZoneLabel: TextView
 
     private var isParentAuthenticated = false
     private var isDialogShowing = false
@@ -54,9 +56,11 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         statusText = findViewById(R.id.statusText)
+        toggleDescText = findViewById(R.id.toggleDescText)
         startStopButton = findViewById(R.id.startStopButton)
         thresholdSlider = findViewById(R.id.thresholdSlider)
         thresholdValue = findViewById(R.id.thresholdValue)
+        distanceZoneLabel = findViewById(R.id.distanceZoneLabel)
 
         previousThresholdValue = PrefsManager.getThreshold(this).toFloat()
         thresholdSlider.value = previousThresholdValue
@@ -92,6 +96,18 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         })
+
+        findViewById<Button>(R.id.btnDistMinus).setOnClickListener {
+            val next = (thresholdSlider.value - 5f).coerceAtLeast(20f)
+            applyDistanceChange(next)
+        }
+        findViewById<Button>(R.id.btnDistPlus).setOnClickListener {
+            val next = (thresholdSlider.value + 5f).coerceAtMost(60f)
+            applyDistanceChange(next)
+        }
+        findViewById<Button>(R.id.preset30Button).setOnClickListener { applyDistanceChange(30f) }
+        findViewById<Button>(R.id.preset35Button).setOnClickListener { applyDistanceChange(35f) }
+        findViewById<Button>(R.id.preset40Button).setOnClickListener { applyDistanceChange(40f) }
 
         startStopButton.setOnClickListener {
             if (PrefsManager.isServiceActive(this)) {
@@ -131,12 +147,28 @@ class MainActivity : AppCompatActivity() {
         refreshStatus()
     }
 
+    private fun applyDistanceChange(newValue: Float) {
+        if (PrefsManager.isServiceActive(this) && !isParentAuthenticated) {
+            requestPin("Ubah Batas Jarak", onValid = {
+                isParentAuthenticated = true
+                thresholdSlider.value = newValue
+                updateThresholdLabel(newValue)
+                PrefsManager.setThreshold(this, newValue.toInt())
+                refreshStatus()
+            })
+        } else {
+            thresholdSlider.value = newValue
+            updateThresholdLabel(newValue)
+            PrefsManager.setThreshold(this, newValue.toInt())
+        }
+    }
+
     private fun refreshStatus() {
         val active = PrefsManager.isServiceActive(this)
         statusText.text = when {
-            active && isParentAuthenticated -> "Perlindungan Aktif (Mode Orang Tua Terbuka)"
-            active -> "Perlindungan Aktif"
-            else -> "Perlindungan Nonaktif"
+            active && isParentAuthenticated -> "Aktif (Orang Tua)"
+            active -> "Aktif"
+            else -> "Nonaktif"
         }
         statusText.setTextColor(
             ContextCompat.getColor(
@@ -144,11 +176,22 @@ class MainActivity : AppCompatActivity() {
                 if (active) R.color.status_active else R.color.status_inactive
             )
         )
-        startStopButton.text = if (active) "Matikan Perlindungan" else "Aktifkan Perlindungan"
+        toggleDescText.text = if (active) {
+            "Sensor jarak aktif memantau posisi mata saat ponsel digunakan."
+        } else {
+            "Proteksi dijeda sementara. Aktifkan untuk melindungi mata anak."
+        }
+        startStopButton.text = if (active) "Matikan" else "Aktifkan"
     }
 
     private fun updateThresholdLabel(value: Float) {
-        thresholdValue.text = "Batas jarak aman: ${value.toInt()}%"
+        val pct = value.toInt()
+        thresholdValue.text = "$pct%"
+        distanceZoneLabel.text = when {
+            pct < 30 -> "Proteksi Ekstra"
+            pct <= 40 -> "Rekomendasi Ideal"
+            else -> "Jarak Minimal"
+        }
     }
 
     private fun checkPermissionsAndStart() {
