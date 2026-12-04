@@ -1,0 +1,26 @@
+# Progress Pengembangan — Jaga Anak
+
+## 1. Status Proyek & Ringkasan Fase 1
+- **Status**: Implementasi kode dasar **MVP Fase 1 (Eye Distance Guard)** telah selesai dibuat dan siap masuk tahap verifikasi build serta pengujian perangkat.
+
+## 2. Checklist Komponen Terpasang
+- [x] `gradle/libs.versions.toml` & `app/build.gradle.kts` (CameraX, ML Kit Face Detection, Lifecycle Service, `compileSdk = 35`)
+- [x] `app/src/main/AndroidManifest.xml` (Permissions `CAMERA`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CAMERA`, `SYSTEM_ALERT_WINDOW`, `POST_NOTIFICATIONS`, serta registrasi `EyeGuardService`)
+- [x] `app/src/main/res/values/strings.xml` & `colors.xml`
+- [x] `app/src/main/res/layout/activity_main.xml` & `app/src/main/java/com/mobilpro/layaranak/MainActivity.kt`
+- [x] `app/src/main/res/layout/overlay_warning.xml`
+- [x] `app/src/main/java/com/mobilpro/layaranak/WarningOverlayManager.kt`
+- [x] `app/src/main/java/com/mobilpro/layaranak/EyeGuardService.kt`
+- [x] `app/src/main/java/com/mobilpro/layaranak/PrefsManager.kt`
+
+## 3. Checklist Pengujian Sebelum & Sesudah Build
+- [ ] Gradle Sync & Build APK Debug (`assembleDebug`) berjalan sukses tanpa error
+- [ ] Uji urutan runtime permission (`POST_NOTIFICATIONS`, `SYSTEM_ALERT_WINDOW`, `CAMERA`) di Android 13/14/15
+- [ ] Uji overlay hitam penuh muncul di atas aplikasi YouTube / game fullscreen saat wajah terlalu dekat, dan otomatis hilang saat wajah menjauh
+- [ ] Uji proteksi PIN Orang Tua saat mematikan layanan atau mengubah slider jarak
+- [ ] Uji kestabilan baterai dan suhu perangkat selama 15 menit pemakaian aktif
+
+## 4. Log Perubahan
+- **2026-12-04**: Pembuatan `README.md` di root proyek dan persiapan publikasi ke repositori GitHub.
+- **2026-12-04**: Perbaikan bug UX slider & sesi autentikasi PIN di `MainActivity` (tambah `isParentAuthenticated` yang di-reset di `onResume()`, pindahkan pengecekan PIN ke `Slider.OnSliderTouchListener.onStopTrackingTouch` dengan auto-revert ke `previousThresholdValue` jika dibatalkan, serta guard `isDialogShowing`).
+- **2026-12-04**: Inisialisasi arsitektur MVP Fase 1 "Jaga Anak" (Eye Distance Guard) beserta dokumen standar `agent.md` dan `docs/PROGRESS.md`.
