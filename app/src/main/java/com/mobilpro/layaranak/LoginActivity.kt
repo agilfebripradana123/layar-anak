@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.textfield.TextInputEditText
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
@@ -19,7 +20,7 @@ import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 
 class LoginActivity : AppCompatActivity() {
 
-    private lateinit var auth: FirebaseAuth
+    private var auth: FirebaseAuth? = null
     private lateinit var emailInput: TextInputEditText
     private lateinit var passwordInput: TextInputEditText
     private lateinit var progressBar: ProgressBar
@@ -30,7 +31,7 @@ class LoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
 
-        auth = FirebaseAuth.getInstance()
+        auth = if (FirebaseApp.getApps(this).isNotEmpty()) FirebaseAuth.getInstance() else null
         emailInput = findViewById(R.id.emailInput)
         passwordInput = findViewById(R.id.passwordInput)
         progressBar = findViewById(R.id.loginProgress)
@@ -45,8 +46,14 @@ class LoginActivity : AppCompatActivity() {
 
         loginButton.setOnClickListener {
             val (email, password) = validateInputs() ?: return@setOnClickListener
+            val firebaseAuth = auth
+            if (firebaseAuth == null) {
+                Toast.makeText(this, "Mode Demo: Masuk tanpa Firebase", Toast.LENGTH_SHORT).show()
+                goToMain()
+                return@setOnClickListener
+            }
             setLoading(true)
-            auth.signInWithEmailAndPassword(email, password)
+            firebaseAuth.signInWithEmailAndPassword(email, password)
                 .addOnCompleteListener { task ->
                     setLoading(false)
                     if (task.isSuccessful) {
@@ -59,8 +66,14 @@ class LoginActivity : AppCompatActivity() {
 
         registerButton.setOnClickListener {
             val (email, password) = validateInputs() ?: return@setOnClickListener
+            val firebaseAuth = auth
+            if (firebaseAuth == null) {
+                Toast.makeText(this, "Mode Demo: Akun demo dibuat", Toast.LENGTH_SHORT).show()
+                goToMain()
+                return@setOnClickListener
+            }
             setLoading(true)
-            auth.createUserWithEmailAndPassword(email, password)
+            firebaseAuth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener { task ->
                     setLoading(false)
                     if (task.isSuccessful) {
@@ -107,8 +120,13 @@ class LoginActivity : AppCompatActivity() {
                     showError("Masukkan email yang valid")
                     return@setPositiveButton
                 }
+                val firebaseAuth = auth
+                if (firebaseAuth == null) {
+                    showError("Mode Demo: Fitur reset password memerlukan google-services.json")
+                    return@setPositiveButton
+                }
                 setLoading(true)
-                auth.sendPasswordResetEmail(email)
+                firebaseAuth.sendPasswordResetEmail(email)
                     .addOnCompleteListener { task ->
                         setLoading(false)
                         if (task.isSuccessful) {

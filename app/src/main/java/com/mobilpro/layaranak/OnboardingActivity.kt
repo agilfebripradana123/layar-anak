@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.viewpager2.widget.ViewPager2
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 
 class OnboardingActivity : AppCompatActivity() {
@@ -45,7 +46,9 @@ class OnboardingActivity : AppCompatActivity() {
 
         val forceShow = intent.getBooleanExtra(EXTRA_FORCE_SHOW, false)
         if (!forceShow) {
-            if (FirebaseAuth.getInstance().currentUser != null) {
+            val isLoggedIn = FirebaseApp.getApps(this).isNotEmpty() &&
+                FirebaseAuth.getInstance().currentUser != null
+            if (isLoggedIn) {
                 startActivity(Intent(this, MainActivity::class.java))
                 finish()
                 return

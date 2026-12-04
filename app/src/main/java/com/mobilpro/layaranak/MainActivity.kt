@@ -17,6 +17,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.slider.Slider
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 
@@ -324,6 +325,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showForgotPinDialog() {
+        if (FirebaseApp.getApps(this).isEmpty()) {
+            Toast.makeText(this, "Mode Demo: Reset PIN tanpa Firebase", Toast.LENGTH_SHORT).show()
+            isParentAuthenticated = true
+            refreshStatus()
+            showNewPinDialog()
+            return
+        }
         val user = FirebaseAuth.getInstance().currentUser
         val email = user?.email
         if (user == null || email.isNullOrEmpty()) {
@@ -366,7 +374,9 @@ class MainActivity : AppCompatActivity() {
             EyeGuardService.stop(this)
             PrefsManager.setServiceActive(this, false)
         }
-        FirebaseAuth.getInstance().signOut()
+        if (FirebaseApp.getApps(this).isNotEmpty()) {
+            FirebaseAuth.getInstance().signOut()
+        }
         startActivity(Intent(this, LoginActivity::class.java))
         finish()
     }
