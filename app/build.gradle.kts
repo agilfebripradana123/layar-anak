@@ -9,13 +9,13 @@ if (file("google-services.json").exists()) {
 
 android {
     namespace = "com.mobilpro.layaranak"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.mobilpro.layaranak"
+        applicationId = "com.diengcyber.layaranak"
         minSdk = 26
-        targetSdk = 34
-        versionCode = 1
+        targetSdk = 36
+        versionCode = 3
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kebijakan Privasi — Layar Anak</title>
+  <style>
+    :root {
+      --bg: #FAF8FF;
+      --card: #FFFFFF;
+      --primary: #0037B0;
+      --accent: #006C49;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      margin: 0;
+      padding: 32px 16px;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 32px;
+      box-shadow: 0 8px 24px rgba(0, 55, 176, 0.06);
+    }
+    .badge {
+      display: inline-block;
+      background: #E8F5E9;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      color: var(--primary);
+      font-size: 1.85rem;
+      margin: 0 0 8px;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    h2 {
+      color: #111827;
+      font-size: 1.15rem;
+      margin-top: 28px;
+      margin-bottom: 10px;
+      padding-left: 12px;
+      border-left: 4px solid var(--primary);
+    }
+    ul {
+      padding-left: 20px;
+      margin: 8px 0;
+    }
+    li { margin-bottom: 6px; }
+    .contact-box {
+      background: #F3F6FF;
+      border: 1px solid #DBEAFE;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: 12px;
+    }
+    .contact-box a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .contact-box a:hover { text-decoration: underline; }
+    @media (max-width: 600px) {
+      .container { padding: 24px 18px; }
+      h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <span class="badge">Privasi Terjaga • On-Device</span>
+    <h1>Kebijakan Privasi — Layar Anak</h1>
+    <p class="meta">Terakhir diperbarui: 9 Desember 2026 &nbsp;|&nbsp; Pengembang: Dieng Cyber (<code>com.diengcyber.layaranak</code>)</p>
+
+    <p>Kebijakan Privasi ini menjelaskan bagaimana aplikasi <strong>Layar Anak</strong> mengelola informasi pengguna.</p>
+
+    <h2>1. Penggunaan Kamera &amp; Pemrosesan di Perangkat</h2>
+    <ul>
+      <li>Layar Anak menggunakan kamera depan perangkat untuk mendeteksi jarak wajah/mata ke layar secara <em>real-time</em>.</li>
+      <li>Seluruh pemrosesan deteksi wajah dilakukan <strong>sepenuhnya di perangkat (on-device)</strong> menggunakan Google ML Kit.</li>
+      <li>Aplikasi <strong>tidak</strong> merekam, menyimpan, atau mengirimkan gambar, video, maupun data biometrik wajah ke server mana pun.</li>
+    </ul>
+
+    <h2>2. Informasi Akun (Opsional)</h2>
+    <ul>
+      <li>Aplikasi dapat digunakan langsung tanpa login (Mode Demo).</li>
+      <li>Jika pengguna memilih untuk masuk menggunakan fitur akun orang tua (Firebase Authentication), alamat email digunakan hanya untuk keperluan autentikasi dan pemulihan akses.</li>
+      <li>Data autentikasi dikirim secara terenkripsi melalui koneksi aman (HTTPS/TLS).</li>
+    </ul>
+
+    <h2>3. Pembagian &amp; Penjualan Data</h2>
+    <p>Kami <strong>tidak menjual, menyewakan, atau membagikan</strong> data pribadi pengguna kepada pihak ketiga mana pun.</p>
+
+    <h2>4. Penyimpanan Lokal</h2>
+    <p>Pengaturan aplikasi seperti batas jarak aman dan PIN Orang Tua disimpan secara lokal di perangkat pengguna menggunakan penyimpanan internal aplikasi.</p>
+
+    <h2>5. Penghapusan Akun &amp; Data</h2>
+    <p>Pengguna dapat menghapus data lokal kapan saja dengan menghapus aplikasi dari perangkat. Untuk permintaan penghapusan akun email Firebase atau pertanyaan terkait privasi, silakan hubungi kami melalui kontak di bawah.</p>
+
+    <h2>6. Kontak Pengembang</h2>
+    <div class="contact-box">
+      Jika ada pertanyaan mengenai Kebijakan Privasi ini, hubungi kami di:<br>
+      Email: <a href="mailto:api.diengcyber@gmail.com">api.diengcyber@gmail.com</a>
+    </div>
+  </main>
+</body>
+</html>
