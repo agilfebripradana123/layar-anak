@@ -11,8 +11,8 @@
 - [x] `app/src/main/res/layout/activity_login.xml` & `LoginActivity.kt` (Firebase Email/Password Auth + Mode Demo)
 - [x] `app/src/main/res/layout/activity_main.xml`, `res/menu/bottom_nav_menu.xml`, `MainActivity.kt` (Beranda & Batas Jarak `25–50 cm` dengan stepper `-`/`+`, preset chips `30/35/40 cm`, `MaterialSwitch`, dan 3-tab Bottom Navigation)
 - [x] `app/src/main/res/layout/overlay_warning.xml` & `WarningOverlayManager.kt`
-- [x] `app/src/main/java/com/mobilpro/layaranak/EyeGuardService.kt`
-- [x] `app/src/main/java/com/mobilpro/layaranak/PrefsManager.kt`
+- [x] `app/src/main/java/com/diengcyber/layaranak/EyeGuardService.kt`
+- [x] `app/src/main/java/com/diengcyber/layaranak/PrefsManager.kt`
 
 ## 3. Checklist Pengujian Sebelum & Sesudah Build
 - [ ] Gradle Sync & Build APK Debug (`assembleDebug`) berjalan sukses tanpa error
@@ -28,6 +28,7 @@
 - [ ] Auto-start layanan saat perangkat menyala (`BOOT_COMPLETED`)
 
 ## 5. Log Perubahan
+- **2026-12-10**: Perbaikan `applicationId` pada `app/build.gradle.kts` ke `com.diengcyber.layaranak`, memastikan APK dan merged manifest tidak lagi memakai ID lama.
 - **2026-12-10**: Migrasi penuh namespace, package Kotlin, dan manifest ke `com.diengcyber.layaranak` (menghapus referensi package lama dan memperbaiki launch `OnboardingActivity`).
 - **2026-12-10**: Pemasangan ikon peluncur resmi (`ic_launcher`, `ic_launcher_round`) dan logo header (`logo_layar_anak.png`) pada `activity_main.xml` & `activity_login.xml` dari aset `Image Asset`, serta pembersihan folder sementara `res/Image Asset`.
 - **2026-12-09**: Rilis awal ke Google Play Store (`com.diengcyber.layaranak`, v1.0.1 / `versionCode 4`, `compileSdk = 36`, `targetSdk = 36`), penambahan halaman kebijakan privasi (`privacy-policy.html`), serta pengaktifan R8 (`isMinifyEnabled = true`, `isShrinkResources = true`) untuk rilis berikutnya.
