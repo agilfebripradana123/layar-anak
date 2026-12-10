@@ -28,6 +28,8 @@
 - [ ] Auto-start layanan saat perangkat menyala (`BOOT_COMPLETED`)
 
 ## 5. Log Perubahan
+- **2026-12-10**: Pemasangan ikon peluncur resmi (`ic_launcher`, `ic_launcher_round`) dan logo header (`logo_layar_anak.png`) pada `activity_main.xml` & `activity_login.xml` dari aset `Image Asset`, serta pembersihan folder sementara `res/Image Asset`.
+- **2026-12-09**: Rilis awal ke Google Play Store (`com.diengcyber.layaranak`, v1.0.1 / `versionCode 4`, `compileSdk = 36`, `targetSdk = 36`), penambahan halaman kebijakan privasi (`privacy-policy.html`), serta pengaktifan R8 (`isMinifyEnabled = true`, `isShrinkResources = true`) untuk rilis berikutnya.
 - **2026-12-04**: Sinkronisasi dokumentasi `README.md`, `agent.md`, dan `docs/PROGRESS.md` dengan desain **Beranda & Batas Jarak (25–50 cm)** dan arsitektur terkini.
 - **2026-12-04**: Penerapan desain **Beranda & Batas Jarak** sesuai mockup HTML (`#FAF8FF` / `#0037B0` / `#006C49`), sticky top header dengan status pill, 3 kartu utama (`Tentang Aplikasi`, `Proteksi Layar Anak` dengan `MaterialSwitch`, `Batas Jarak Aman` berbasis sentimeter `25–50 cm` dengan stepper `-`/`+` & preset chips `30/35/40 cm`), serta 3-tab Bottom Navigation (`Proteksi`, `Ubah PIN`, `Akun`/`Keluar`).
 - **2026-12-04**: Penambahan ikon vektor Material dan pembaruan **Material 3 `BottomNavigationView`**.
