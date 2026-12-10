@@ -8,7 +8,7 @@
   - Kontrol & pemblokiran aplikasi anak.
 
 ## 2. Tech Stack & Arsitektur
-- **Package**: `com.mobilpro.layaranak`
+- **Package**: `com.diengcyber.layaranak`
 - **Bahasa**: Kotlin
 - **UI & Palet Warna**: XML Layouts (`activity_main.xml`, `activity_onboarding.xml`, `activity_login.xml`, `overlay_warning.xml`) dengan Material Components (`MaterialCardView`, `MaterialSwitch`, `BottomNavigationView`):
   - Surface utama: `#FAF8FF` (`light_surface`)

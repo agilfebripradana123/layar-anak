@@ -8,7 +8,7 @@ if (file("google-services.json").exists()) {
 }
 
 android {
-    namespace = "com.mobilpro.layaranak"
+    namespace = "com.diengcyber.layaranak"
     compileSdk = 36
 
     defaultConfig {

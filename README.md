@@ -12,7 +12,7 @@ atau bermain *game*.
 [![Android](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
 [![CameraX](https://img.shields.io/badge/CameraX-1.4.1-4285F4?logo=android&logoColor=white)](https://developer.android.com/media/camera/camerax)
 [![ML Kit](https://img.shields.io/badge/ML%20Kit-Face%20Detection-FF6F00?logo=google&logoColor=white)](https://developers.google.com/ml-kit/vision/face-detection)
-[![Package](https://img.shields.io/badge/package-com.mobilpro.layaranak-0A66C2)](#)
+[![Package](https://img.shields.io/badge/package-com.diengcyber.layaranak-0A66C2)](#)
 
 </div>
 
