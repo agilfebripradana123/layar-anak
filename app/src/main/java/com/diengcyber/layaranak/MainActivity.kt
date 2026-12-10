@@ -1,6 +1,8 @@
 package com.diengcyber.layaranak
 
 import android.Manifest
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
@@ -8,18 +10,29 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.text.Editable
 import android.text.InputType
+import android.text.TextWatcher
+import android.view.HapticFeedbackConstants
+import android.view.KeyEvent
 import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.dynamicanimation.animation.DynamicAnimation
+import androidx.dynamicanimation.animation.SpringAnimation
+import androidx.dynamicanimation.animation.SpringForce
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.EmailAuthProvider
@@ -38,6 +51,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var preset35Button: MaterialButton
     private lateinit var preset40Button: MaterialButton
     private lateinit var bottomNavigation: BottomNavigationView
+    private lateinit var headerLogoCard: MaterialCardView
+    private lateinit var distanceCard: MaterialCardView
+    private var pulseAnimator: ObjectAnimator? = null
 
     private var isParentAuthenticated = false
     private var isDialogShowing = false
@@ -63,8 +79,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        val rootView = (findViewById<View>(android.R.id.content) as android.view.ViewGroup).getChildAt(0)
+        ViewCompat.setOnApplyWindowInsetsListener(rootView) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+
+        headerLogoCard = findViewById(R.id.headerLogoCard)
+        distanceCard = findViewById(R.id.distanceCard)
 
         headerStatusPill = findViewById(R.id.headerStatusPill)
         headerStatusDot = findViewById(R.id.headerStatusDot)
@@ -81,19 +108,22 @@ class MainActivity : AppCompatActivity() {
         updateDistanceUI(PrefsManager.getDistanceCm(this))
 
         findViewById<MaterialButton>(R.id.btnDistMinus).setOnClickListener {
+            animateSpringTap(it)
             val current = PrefsManager.getDistanceCm(this)
             if (current > 25) applyDistanceChange(current - 1)
         }
         findViewById<MaterialButton>(R.id.btnDistPlus).setOnClickListener {
+            animateSpringTap(it)
             val current = PrefsManager.getDistanceCm(this)
             if (current < 50) applyDistanceChange(current + 1)
         }
-        preset30Button.setOnClickListener { applyDistanceChange(30) }
-        preset35Button.setOnClickListener { applyDistanceChange(35) }
-        preset40Button.setOnClickListener { applyDistanceChange(40) }
+        preset30Button.setOnClickListener { animateSpringTap(it); applyDistanceChange(30) }
+        preset35Button.setOnClickListener { animateSpringTap(it); applyDistanceChange(35) }
+        preset40Button.setOnClickListener { animateSpringTap(it); applyDistanceChange(40) }
 
         protectionSwitch.setOnCheckedChangeListener { _, isChecked ->
             if (isUpdatingSwitch) return@setOnCheckedChangeListener
+            protectionSwitch.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             if (isChecked) {
                 checkPermissionsAndStart()
             } else {
@@ -113,6 +143,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         bottomNavigation.setOnItemSelectedListener { item ->
+            bottomNavigation.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             when (item.itemId) {
                 R.id.nav_home -> true
                 R.id.nav_pin -> {
@@ -198,6 +229,25 @@ class MainActivity : AppCompatActivity() {
             "Proteksi dijeda sementara. Aktifkan kembali untuk melindungi mata anak."
         }
 
+        distanceCard.animate()
+            .alpha(if (active) 1f else 0.55f)
+            .setDuration(220)
+            .start()
+
+        if (active) {
+            if (pulseAnimator == null) {
+                pulseAnimator = ObjectAnimator.ofFloat(headerLogoCard, "alpha", 1f, 0.72f, 1f).apply {
+                    duration = 1600
+                    repeatCount = ValueAnimator.INFINITE
+                    start()
+                }
+            }
+        } else {
+            pulseAnimator?.cancel()
+            pulseAnimator = null
+            headerLogoCard.alpha = 1f
+        }
+
         bottomNavigation.menu.findItem(R.id.nav_account)?.apply {
             title = "Akun"
             setIcon(R.drawable.ic_account_circle)
@@ -253,6 +303,22 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(this, "Perlindungan mata dimatikan", Toast.LENGTH_SHORT).show()
     }
 
+    private fun animateSpringTap(view: View) {
+        view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+        view.scaleX = 0.94f
+        view.scaleY = 0.94f
+        SpringAnimation(view, DynamicAnimation.SCALE_X, 1f).apply {
+            spring.dampingRatio = SpringForce.DAMPING_RATIO_MEDIUM_BOUNCY
+            spring.stiffness = SpringForce.STIFFNESS_MEDIUM
+            start()
+        }
+        SpringAnimation(view, DynamicAnimation.SCALE_Y, 1f).apply {
+            spring.dampingRatio = SpringForce.DAMPING_RATIO_MEDIUM_BOUNCY
+            spring.stiffness = SpringForce.STIFFNESS_MEDIUM
+            start()
+        }
+    }
+
     private fun requestPin(
         title: String,
         onValid: () -> Unit,
@@ -261,36 +327,69 @@ class MainActivity : AppCompatActivity() {
         if (isDialogShowing) return
         isDialogShowing = true
 
-        val input = EditText(this).apply {
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
-            hint = "PIN"
-        }
+        val dialogView = layoutInflater.inflate(R.layout.dialog_pin_input, null)
+        val helperBadge = dialogView.findViewById<TextView>(R.id.pinHelperBadge)
+        val boxesContainer = dialogView.findViewById<View>(R.id.pinBoxesContainer)
+        val errorText = dialogView.findViewById<TextView>(R.id.pinErrorText)
+        val digits = listOf(
+            dialogView.findViewById<EditText>(R.id.pinDigit1),
+            dialogView.findViewById<EditText>(R.id.pinDigit2),
+            dialogView.findViewById<EditText>(R.id.pinDigit3),
+            dialogView.findViewById<EditText>(R.id.pinDigit4)
+        )
 
-        val isDefaultPin = PrefsManager.getPin(this) == "1234"
-        val message = if (isDefaultPin) {
-            "Masukkan PIN orang tua untuk melanjutkan\n\nPIN bawaan: 1234 (dapat diubah di menu Ubah PIN)"
-        } else {
-            "Masukkan PIN orang tua untuk melanjutkan"
+        helperBadge.visibility = if (PrefsManager.getPin(this) == "1234") View.VISIBLE else View.GONE
+
+        digits.forEachIndexed { idx, box ->
+            box.addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+                override fun afterTextChanged(s: Editable?) {
+                    errorText.visibility = View.GONE
+                    if (s?.length == 1 && idx < digits.lastIndex) {
+                        digits[idx + 1].requestFocus()
+                    }
+                }
+            })
+            box.setOnKeyListener { _, keyCode, event ->
+                if (keyCode == KeyEvent.KEYCODE_DEL && event.action == KeyEvent.ACTION_DOWN &&
+                    box.text.isEmpty() && idx > 0
+                ) {
+                    digits[idx - 1].requestFocus()
+                    digits[idx - 1].setText("")
+                    true
+                } else {
+                    false
+                }
+            }
         }
 
         var authenticated = false
         val dialog = AlertDialog.Builder(this)
             .setTitle(title)
-            .setMessage(message)
-            .setView(input)
+            .setView(dialogView)
             .setPositiveButton("OK", null)
             .setNegativeButton("Batal", null)
             .setNeutralButton("Lupa PIN?", null)
             .create()
 
         dialog.setOnShowListener {
+            digits[0].requestFocus()
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                if (input.text.toString() == PrefsManager.getPin(this)) {
+                val entered = digits.joinToString("") { it.text.toString() }
+                if (entered == PrefsManager.getPin(this)) {
                     authenticated = true
                     dialog.dismiss()
                     onValid()
                 } else {
-                    input.error = "PIN salah"
+                    errorText.visibility = View.VISIBLE
+                    boxesContainer.performHapticFeedback(HapticFeedbackConstants.REJECT)
+                    ObjectAnimator.ofFloat(boxesContainer, "translationX", 0f, -18f, 18f, -12f, 12f, 0f).apply {
+                        duration = 320
+                        start()
+                    }
+                    digits.forEach { it.setText("") }
+                    digits[0].requestFocus()
                 }
             }
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {

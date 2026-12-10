@@ -28,6 +28,7 @@
 - [ ] Auto-start layanan saat perangkat menyala (`BOOT_COMPLETED`)
 
 ## 5. Log Perubahan
+- **2026-12-10**: Upgrade UI native XML dari desain Stitch: Material 3 interaction polish, spring tap feedback via DynamicAnimation, haptic bottom navigation, edge-to-edge insets, pulse status logo, dimmed distance card, serta PIN 4-kotak dengan auto-focus, backspace, validasi, dan shake error.
 - **2026-12-10**: Mengubah halaman **Akun** (`LoginActivity` / `activity_login.xml`) menjadi tampilan informasi **Pengembangan Selanjutnya (Coming Soon)** serta menegaskan **PIN Default `1234`** pada `PrefsManager` dan dialog verifikasi PIN di `MainActivity`.
 - **2026-12-10**: Perbaikan `applicationId` pada `app/build.gradle.kts` ke `com.diengcyber.layaranak`, memastikan APK dan merged manifest tidak lagi memakai ID lama.
 - **2026-12-10**: Migrasi penuh namespace, package Kotlin, dan manifest ke `com.diengcyber.layaranak` (menghapus referensi package lama dan memperbaiki launch `OnboardingActivity`).

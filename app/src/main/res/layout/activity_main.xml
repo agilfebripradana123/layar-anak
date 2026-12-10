@@ -17,6 +17,7 @@
         android:paddingVertical="16dp">
 
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/headerLogoCard"
             android:layout_width="36dp"
             android:layout_height="36dp"
             app:cardCornerRadius="8dp"
@@ -226,6 +227,7 @@
 
             <!-- Kartu 3: Batas Jarak Aman (Stepper cm + Preset Chips) -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/distanceCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
