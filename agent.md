@@ -17,8 +17,8 @@
 - **SDK**: `minSdk = 26`, `compileSdk = 35`, `targetSdk = 34`
 - **Alur Navigasi & Komponen Utama**:
   - `OnboardingActivity`: Halaman pengantar (`ViewPager2` 3 slide) yang langsung mengarahkan ke `MainActivity` (Mode Demo langsung) setelah selesai atau jika `isOnboardingCompleted == true`.
-  - `MainActivity`: Beranda Proteksi dengan `MaterialSwitch`, kontrol jarak berbasis sentimeter (`25–50 cm`, default `35 cm`) via `PrefsManager.setDistanceCm()` (terkonversi ke threshold rasio wajah ML Kit), serta `BottomNavigationView` 3 tab (**Proteksi**, **Ubah PIN**, **Akun / Keluar**).
-  - `LoginActivity`: Gerbang autentikasi akun orang tua opsional menggunakan Firebase Authentication (Email & Password, Register, Lupa Password) yang diakses melalui tab ke-3 (`Akun / Keluar`).
+  - `MainActivity`: Beranda Proteksi dengan `MaterialSwitch`, kontrol jarak berbasis sentimeter (`25–50 cm`, default `35 cm`) via `PrefsManager.setDistanceCm()` (terkonversi ke threshold rasio wajah ML Kit), serta `BottomNavigationView` 3 tab (**Proteksi**, **Ubah PIN**, **Akun**).
+  - `LoginActivity`: Halaman informasi **Akun Orang Tua & Pantau Jarak Jauh (Coming Soon)** untuk fitur fase berikutnya beserta informasi PIN bawaan `1234`, diakses melalui tab ke-3 (**Akun**).
   - `EyeGuardService` (`LifecycleService`): Foreground Service (`foregroundServiceType="camera"`) yang menjalankan CameraX + ML Kit.
   - `WarningOverlayManager`: Pengelola `WindowManager` overlay (`TYPE_APPLICATION_OVERLAY`).
   - `PrefsManager`: Penyimpanan lokal `SharedPreferences` (`jaga_anak_prefs`) untuk PIN, `distance_cm`, threshold jarak, status layanan, dan flag onboarding.

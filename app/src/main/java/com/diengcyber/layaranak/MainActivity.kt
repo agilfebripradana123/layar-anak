@@ -120,20 +120,7 @@ class MainActivity : AppCompatActivity() {
                     false
                 }
                 R.id.nav_account -> {
-                    val isLoggedIn = FirebaseApp.getApps(this).isNotEmpty() &&
-                        FirebaseAuth.getInstance().currentUser != null
-                    if (isLoggedIn) {
-                        if (isParentAuthenticated) {
-                            performLogout()
-                        } else {
-                            requestPin("Keluar Akun", onValid = {
-                                isParentAuthenticated = true
-                                performLogout()
-                            })
-                        }
-                    } else {
-                        startActivity(Intent(this, LoginActivity::class.java))
-                    }
+                    startActivity(Intent(this, LoginActivity::class.java))
                     false
                 }
                 else -> false
@@ -211,11 +198,9 @@ class MainActivity : AppCompatActivity() {
             "Proteksi dijeda sementara. Aktifkan kembali untuk melindungi mata anak."
         }
 
-        val isLoggedIn = FirebaseApp.getApps(this).isNotEmpty() &&
-            FirebaseAuth.getInstance().currentUser != null
         bottomNavigation.menu.findItem(R.id.nav_account)?.apply {
-            title = if (isLoggedIn) "Keluar" else "Akun"
-            setIcon(if (isLoggedIn) R.drawable.ic_logout else R.drawable.ic_account_circle)
+            title = "Akun"
+            setIcon(R.drawable.ic_account_circle)
         }
         bottomNavigation.selectedItemId = R.id.nav_home
     }
@@ -281,10 +266,17 @@ class MainActivity : AppCompatActivity() {
             hint = "PIN"
         }
 
+        val isDefaultPin = PrefsManager.getPin(this) == "1234"
+        val message = if (isDefaultPin) {
+            "Masukkan PIN orang tua untuk melanjutkan\n\nPIN bawaan: 1234 (dapat diubah di menu Ubah PIN)"
+        } else {
+            "Masukkan PIN orang tua untuk melanjutkan"
+        }
+
         var authenticated = false
         val dialog = AlertDialog.Builder(this)
             .setTitle(title)
-            .setMessage("Masukkan PIN orang tua untuk melanjutkan")
+            .setMessage(message)
             .setView(input)
             .setPositiveButton("OK", null)
             .setNegativeButton("Batal", null)

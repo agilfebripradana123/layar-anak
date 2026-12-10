@@ -47,8 +47,8 @@ atau bermain *game*.
 | 🖤 | **Overlay Layar Penuh** | Peringatan hitam pekat (`SYSTEM_ALERT_WINDOW`) tampil di atas YouTube, game, dan aplikasi lain. Muncul saat terlalu dekat, hilang otomatis saat wajah dijauhkan. |
 | 🔋 | **Hemat Baterai & Termal** | Throttling kamera **1 frame / detik**, strategi `STRATEGY_KEEP_ONLY_LATEST`, dan penutupan `ImageProxy` yang benar. HP tidak cepat panas. |
 | 🎯 | **Anti False Alarm** | Butuh **2 deteksi berturut-turut** sebelum overlay ditampilkan, sehingga tidak berkedip saat anak sekadar lewat. |
-| 🔐 | **Mode Demo Langsung & Akun Orang Tua Opsional** | Dapat langsung digunakan setelah *onboarding* tanpa wajib login, serta mendukung autentikasi **Firebase Email/Password** opsional untuk keamanan akun dan pemulihan PIN. |
-| 🧭 | **Navigasi 3 Tab & Ubah PIN** | Menu bawah Material 3 dengan akses cepat ke **Proteksi**, **Ubah PIN**, dan **Akun / Keluar**. |
+| 🔐 | **PIN Bawaan `1234` & Mode Offline** | Langsung siap pakai setelah *onboarding* dengan PIN bawaan `1234` (dapat diubah di tab **Ubah PIN**). |
+| 🧭 | **Navigasi 3 Tab & Info Akun** | Menu bawah Material 3 dengan akses cepat ke **Proteksi**, **Ubah PIN**, dan **Akun** (info fitur pengembangan fase berikutnya). |
 
 ## ⚙️ Cara Kerja
 
